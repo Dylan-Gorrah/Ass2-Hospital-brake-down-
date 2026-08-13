@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf7f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Hospital Admission System — What you're actually building</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#faf7f1; --bg-elevated:#fffdf9; --bg-sunken:#f0ebe1;
+  --fg:#191715; --fg-muted:#615c56; --fg-dim:#96908a;
+  --border:#e4ddd1; --border-strong:#c8bfb1;
+  --accent:#a04a63; --accent-hover:#853a51; --accent-tint:rgba(160,74,99,.10);
+  --caution:#8c5a1c; --caution-tint:rgba(140,90,28,.10);
+  --shadow-float:0 10px 40px -14px rgba(40,26,30,.22);
+  --glass:rgba(255,253,249,.62); --glass-border:rgba(25,23,21,.14);
+  --rule:1px solid var(--border);
+  --text-xs:clamp(.6875rem,.66rem + .12vw,.75rem);
+  --text-sm:clamp(.8125rem,.78rem + .2vw,.875rem);
+  --text-base:clamp(1rem,.95rem + .3vw,1.125rem);
+  --text-lg:clamp(1.125rem,1.03rem + .5vw,1.375rem);
+  --text-xl:clamp(1.375rem,1.15rem + .9vw,1.75rem);
+  --text-2xl:clamp(1.75rem,1.35rem + 1.5vw,2.375rem);
+  --text-4xl:clamp(2.4rem,1.7rem + 3.4vw,4.5rem);
+  --max:980px; --ease:cubic-bezier(.2,.7,.2,1);
+}
+[data-theme="dark"]{
+  --bg:#131314; --bg-elevated:#1b1b1d; --bg-sunken:#0c0c0d;
+  --fg:#ece9e6; --fg-muted:#96928e; --fg-dim:#605d5a;
+  --border:#2b2b2e; --border-strong:#3e3e42;
+  --accent:#f0a4bb; --accent-hover:#ffbccd; --accent-tint:rgba(240,164,187,.12);
+  --caution:#dda44f; --caution-tint:rgba(221,164,79,.11);
+  --shadow-float:0 12px 44px -10px rgba(0,0,0,.75);
+  --glass:rgba(30,30,33,.60); --glass-border:rgba(255,255,255,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-bottom:96px}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:'Instrument Sans','Segoe UI',sans-serif;font-size:var(--text-base);line-height:1.7;
+  transition:background-color .45s var(--ease),color .45s var(--ease);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;
+}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:inherit}
+::selection{background:var(--accent-tint)}
+
+/* ---- texture ---- */
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+body::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.14;mix-blend-mode:multiply;
+}
+body::after{
+  background:
+    repeating-linear-gradient(94deg,rgba(120,95,70,.035) 0 1px,transparent 1px 4px),
+    radial-gradient(90% 60% at 12% 6%,rgba(190,150,120,.10),transparent 60%),
+    radial-gradient(70% 50% at 90% 72%,rgba(160,74,99,.055),transparent 60%);
+}
+[data-theme="dark"] body::before{
+  opacity:.42;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] body::after{
+  background:
+    repeating-linear-gradient(86deg,rgba(255,255,255,.014) 0 1px,transparent 1px 5px),
+    radial-gradient(85% 55% at 80% 3%,rgba(240,164,187,.055),transparent 62%),
+    radial-gradient(120% 90% at 50% 100%,rgba(0,0,0,.55),transparent 65%);
+}
+
+/* ---- type ---- */
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.14em;font-weight:500;color:var(--fg-muted)}
+.display{font-family:'Fraunces',Georgia,serif;font-weight:300;font-variation-settings:'opsz' 144,'SOFT' 40;letter-spacing:-.025em;line-height:1.03}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:300;font-variation-settings:'opsz' 96,'SOFT' 40;font-size:var(--text-2xl);letter-spacing:-.02em;line-height:1.12}
+h3{font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:var(--text-lg);letter-spacing:-.005em}
+p{max-width:62ch}
+.big{font-size:var(--text-lg);color:var(--fg-muted);max-width:52ch}
+
+/* ---- chrome ---- */
+#scrollLine{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:90;transition:width .1s linear}
+#themeToggle{
+  position:fixed;z-index:100;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));
+  width:46px;height:46px;display:grid;place-items:center;border-radius:0;cursor:pointer;color:var(--fg);
+  background:var(--glass);border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:var(--shadow-float),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:border-color .25s var(--ease),color .25s var(--ease),transform .35s var(--ease);
+}
+[data-theme="dark"] #themeToggle{box-shadow:var(--shadow-float),inset 0 1px 0 rgba(255,255,255,.09)}
+#themeToggle:hover{border-color:var(--accent);color:var(--accent)}
+#themeToggle:active{transform:scale(.94)}
+#themeToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#themeToggle svg{position:absolute;transition:opacity .35s var(--ease),transform .5s var(--ease)}
+#themeToggle .i-sun{opacity:0;transform:rotate(-90deg) scale(.6)}
+[data-theme="dark"] #themeToggle .i-sun{opacity:1;transform:none}
+[data-theme="dark"] #themeToggle .i-moon{opacity:0;transform:rotate(90deg) scale(.6)}
+
+/* ---- layout ---- */
+.wrap{max-width:var(--max);margin:0 auto;position:relative;z-index:1;
+  padding-left:calc(clamp(1.15rem,5vw,2.5rem) + env(safe-area-inset-left));
+  padding-right:calc(clamp(1.15rem,5vw,2.5rem) + env(safe-area-inset-right));}
+section{padding-block:clamp(2.6rem,6vw,4.5rem)}
+.hr{height:1px;background:var(--border);transform-origin:left}
+
+header.top{padding-top:calc(clamp(4rem,9vw,6.5rem) + env(safe-area-inset-top));padding-bottom:1rem}
+header.top h1{font-size:var(--text-4xl);max-width:14ch;margin-top:1.2rem}
+header.top .big{margin-top:1.6rem}
+.tag-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:2rem}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:var(--text-xs);letter-spacing:.08em;border:1px solid var(--border-strong);padding:.3rem .6rem;color:var(--fg-muted)}
+
+/* ---- gist cards ---- */
+.gist{display:grid;gap:1px;background:var(--border);border:var(--rule);margin-top:1.6rem}
+@media(min-width:760px){.gist{grid-template-columns:repeat(3,1fr)}}
+.gist div{background:var(--bg-elevated);padding:1.3rem}
+.gist h3{font-size:var(--text-base);margin-bottom:.4rem}
+.gist p{font-size:var(--text-sm);color:var(--fg-muted);line-height:1.6}
+
+/* ---- parts ---- */
+.part{margin-top:clamp(2.4rem,5vw,3.6rem);scroll-margin-top:80px}
+.part-head{display:flex;align-items:flex-start;gap:1.1rem;padding-bottom:.9rem;border-bottom:1px solid var(--fg)}
+.part-num{font-family:'Fraunces',Georgia,serif;font-weight:300;font-variation-settings:'opsz' 144;font-size:clamp(2.2rem,6vw,3.2rem);line-height:.85;color:var(--accent);min-width:1.4em}
+.part-head .t{flex:1}
+.part-head .marks{font-family:'IBM Plex Mono',monospace;font-size:var(--text-xs);letter-spacing:.08em;color:var(--fg-muted);white-space:nowrap;padding-top:.5rem}
+.part>p{margin-top:1.1rem}
+.callout{
+  margin-top:1.1rem;padding:.9rem 1.1rem;border-left:2px solid var(--caution);
+  background:var(--caution-tint);font-size:var(--text-sm);line-height:1.6;max-width:62ch;
+}
+.callout b{color:var(--caution)}
+.snip{
+  margin-top:1.1rem;background:var(--bg-sunken);border:var(--rule);padding:.9rem 1.1rem;
+  font-family:'IBM Plex Mono',monospace;font-size:var(--text-sm);color:var(--fg);
+  overflow-x:auto;white-space:pre;line-height:1.7;-webkit-overflow-scrolling:touch;
+}
+.snip .c{color:var(--fg-dim)}
+
+/* ---- task list ---- */
+.tasks{margin-top:1.4rem;border-top:var(--rule)}
+.task{
+  display:flex;align-items:flex-start;gap:.9rem;width:100%;text-align:left;
+  background:transparent;border:0;border-bottom:var(--rule);padding:.9rem .2rem;cursor:pointer;
+  color:var(--fg);transition:background-color .2s var(--ease),padding-left .3s var(--ease);
+}
+.task:hover{background:var(--bg-elevated);padding-left:.6rem}
+.task:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.box{
+  flex:none;width:20px;height:20px;margin-top:.28rem;border:1px solid var(--border-strong);
+  display:grid;place-items:center;transition:border-color .25s var(--ease),background-color .25s var(--ease);
+}
+.box svg{opacity:0;transform:scale(.4);transition:opacity .25s var(--ease),transform .35s var(--ease);color:var(--bg)}
+.task .txt{line-height:1.55;transition:color .25s var(--ease)}
+.task .txt small{display:block;font-size:var(--text-sm);color:var(--fg-muted);margin-top:.15rem}
+.task[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.task[aria-pressed="true"] .box svg{opacity:1;transform:none}
+[data-theme="light"] .task[aria-pressed="true"] .box svg{color:#fff}
+.task[aria-pressed="true"] .txt{color:var(--fg-dim)}
+.task[aria-pressed="true"] .txt small{color:var(--fg-dim)}
+
+/* ---- order list ---- */
+ol.order{list-style:none;counter-reset:o;margin-top:1.2rem;display:grid;gap:.15rem}
+ol.order li{counter-increment:o;position:relative;padding:.6rem 0 .6rem 2.6rem;border-bottom:1px dashed var(--border)}
+ol.order li::before{
+  content:counter(o,decimal-leading-zero);position:absolute;left:0;top:.72rem;
+  font-family:'IBM Plex Mono',monospace;font-size:var(--text-xs);letter-spacing:.08em;color:var(--accent);
+}
+ol.order li:last-child{border-bottom:0}
+
+/* ---- glossary ---- */
+.gloss{border-top:var(--rule);margin-top:1.2rem}
+.gloss div{display:grid;gap:.1rem .5rem;padding:.85rem 0;border-bottom:var(--rule)}
+@media(min-width:700px){.gloss div{grid-template-columns:minmax(0,15ch) minmax(0,1fr);gap:1.5rem}}
+.gloss dt{font-family:'IBM Plex Mono',monospace;font-size:var(--text-sm);color:var(--accent)}
+.gloss dd{font-size:var(--text-sm);color:var(--fg-muted);line-height:1.6}
+
+/* ---- dock ---- */
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:80;
+  background:var(--bg-elevated);background:var(--glass);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border-top:1px solid var(--glass-border);box-shadow:var(--shadow-float);
+  transform:translateY(110%);transition:transform .5s var(--ease);
+}
+.dock.show{transform:none}
+.dock-in{
+  max-width:var(--max);margin:0 auto;display:flex;align-items:center;gap:.9rem 1.4rem;flex-wrap:wrap;
+  padding:.7rem clamp(1.15rem,5vw,2.5rem);padding-bottom:calc(.7rem + env(safe-area-inset-bottom));
+}
+.dock-score{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.4rem}
+.dock-score .n{font-size:var(--text-xl);font-weight:500}
+.dock-score .d{font-size:var(--text-sm);color:var(--fg-dim)}
+.dock-meta{font-family:'IBM Plex Mono',monospace;font-size:var(--text-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted)}
+.beds{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;flex:1 1 160px;max-width:340px}
+@media(min-width:760px){.beds{grid-template-columns:repeat(5,1fr);grid-auto-rows:10px;max-width:140px}}
+.bed{height:10px;border:1px solid var(--border-strong);background:var(--bg-sunken);position:relative;overflow:hidden}
+.bed i{position:absolute;inset:auto 0 0 0;height:0;background:var(--accent);transition:height .5s var(--ease)}
+.btn{
+  border-radius:0;cursor:pointer;padding:.55rem .95rem;display:inline-flex;align-items:center;gap:.5rem;
+  font-size:var(--text-sm);font-weight:500;background:transparent;color:var(--fg);border:1px solid var(--border-strong);
+  transition:border-color .2s var(--ease),background-color .2s var(--ease);
+}
+.btn:hover{border-color:var(--fg-dim);background:var(--bg-sunken)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dock-actions{margin-left:auto}
+
+footer{padding:2.5rem 0 8rem;border-top:var(--rule);margin-top:clamp(2rem,5vw,3rem)}
+.foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+
+/* ---- motion ---- */
+[data-reveal]{opacity:0;transform:translateY(16px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+[data-reveal].in{opacity:1;transform:none}
+.seq>*{opacity:0;transform:translateY(14px);animation:seq .9s var(--ease) forwards}
+.seq>*:nth-child(1){animation-delay:.05s}.seq>*:nth-child(2){animation-delay:.15s}
+.seq>*:nth-child(3){animation-delay:.25s}.seq>*:nth-child(4){animation-delay:.35s}
+@keyframes seq{to{opacity:1;transform:none}}
+
+/* ---- touch ---- */
+@media (hover:none){
+  .task:hover{background:transparent;padding-left:.2rem}
+  .task:active{background:var(--bg-elevated)}
+  #themeToggle:hover{border-color:var(--glass-border);color:var(--fg)}
+}
+@media (pointer:coarse){
+  .task{padding-block:1rem;min-height:56px}
+  .btn{min-height:44px}
+  .box{width:24px;height:24px}
+}
+@media (max-width:420px){.dock-meta{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  [data-reveal],.seq>*{opacity:1 !important;transform:none !important}
+}
+@media print{
+  #themeToggle,#scrollLine,.dock{display:none !important}
+  body{background:#fff;color:#000}body::before,body::after{display:none}
+  .part,.gist div{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div id="scrollLine"></div>
+<button id="themeToggle" type="button" aria-label="Switch to dark mode">
+  <svg class="i-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+  <svg class="i-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>
+</button>
+
+<header class="wrap top">
+  <div class="seq">
+    <span class="mono">Plain-English guide</span>
+    <h1 class="display">What you're actually building</h1>
+    <p class="big">A small Java program that runs in the console. It looks after patient records and 20 hospital beds. No windows, no database — just a menu and text on the screen.</p>
+    <div class="tag-row">
+      <span class="tag">Java</span><span class="tag">Console app</span><span class="tag">JUnit</span><span class="tag">100 marks</span><span class="tag">5 parts</span>
+    </div>
+  </div>
+</header>
+
+<section class="wrap" id="gist">
+  <div data-reveal>
+    <span class="mono">The short version</span>
+    <div class="gist">
+      <div>
+        <h3>It's all text</h3>
+        <p>The user sees a numbered menu. They type a number, the program does that thing, then the menu comes back. It keeps looping until they choose to quit.</p>
+      </div>
+      <div>
+        <h3>Nothing is saved</h3>
+        <p>Everything sits in memory while the program runs. Close it and the data is gone. That's allowed — you don't need files or a database.</p>
+      </div>
+      <div>
+        <h3>One ward, 20 beds</h3>
+        <p>The ward is 4 rows of 5 beds. You'll hold it in a 2D array. A bed is either empty or has one inpatient in it.</p>
+      </div>
+    </div>
+    <p style="margin-top:1.6rem">Tick each task off as you finish it. The bar at the bottom fills up as you go.</p>
+  </div>
+</section>
+
+<section class="wrap" id="parts" style="padding-top:0">
+
+  <!-- PART 1 -->
+  <div class="part" data-reveal>
+    <div class="part-head">
+      <span class="part-num">1</span>
+      <div class="t"><h2>Patients</h2></div>
+      <span class="marks">20 marks</span>
+    </div>
+    <p>This is the record-keeping half of the app. You need a way to add a patient, find one, change their details, remove them, and print the whole list.</p>
+    <p>Every patient holds seven things: an ID, first name, last name, age, gender, medical condition, and their category (inpatient, outpatient or emergency).</p>
+    <div class="callout"><b>Watch this:</b> the Patient ID must be unique. Before you add someone, check the ID isn't already taken and tell the user if it is. Marks are attached to that check.</div>
+    <div class="tasks" data-tasks='["Make a Patient class that holds the seven details","Build the menu loop — numbered options, repeats until they quit","Register a patient, and block the ID if it already exists","Search, update and delete a patient by their ID","Print a list of all registered patients"]'></div>
+  </div>
+
+  <!-- PART 2 -->
+  <div class="part" data-reveal>
+    <div class="part-head">
+      <span class="part-num">2</span>
+      <div class="t"><h2>Beds</h2></div>
+      <span class="marks">20 marks</span>
+    </div>
+    <p>The ward is a grid, so use a two-dimensional array — 4 rows, 5 columns. An empty slot means the bed is free. Put a patient's ID in the slot and the bed is taken.</p>
+    <div class="snip">String[][] beds = new String[4][5];  <span class="c">// 4 rows x 5 = 20 beds</span>
+<span class="c">// null (or "") = free, "P001" = taken</span></div>
+    <p>To print the ward you loop through the rows, and inside that loop through the columns. That's the nested loop the rubric is looking for.</p>
+    <div class="callout"><b>Three rules to enforce:</b> only inpatients get a bed, you can't put someone in a bed that's already taken, and if all 20 are full you say so instead of crashing.</div>
+    <div class="tasks" data-tasks='["Create the 4 x 5 bed array","Allocate a bed — inpatients only, refuse if it is taken","Release a bed when a patient is discharged","Print the ward layout, the free beds, and the taken beds"]'></div>
+  </div>
+
+  <!-- PART 3 -->
+  <div class="part" data-reveal>
+    <div class="part-head">
+      <span class="part-num">3</span>
+      <div class="t"><h2>Reports</h2></div>
+      <span class="marks">15 marks</span>
+    </div>
+    <p>Reports are just counting and printing neatly. How many patients are registered, how many beds are taken, and how full the ward is as a percentage.</p>
+    <div class="snip">double occupancy = (occupiedBeds / 20.0) * 100;  <span class="c">// use 20.0, not 20</span></div>
+    <p>You also need to sort the patient list — by surname or by Patient ID, either is fine. Keep the printout lined up so it's easy to read.</p>
+    <div class="tasks" data-tasks='["Count the registered patients and the occupied beds","Work out and display the ward occupancy percentage","Sort the patient list by surname or Patient ID"]'></div>
+  </div>
+
+  <!-- PART 4 -->
+  <div class="part" data-reveal>
+    <div class="part-head">
+      <span class="part-num">4</span>
+      <div class="t"><h2>Classes and inheritance</h2></div>
+      <span class="marks">30 marks</span>
+    </div>
+    <p>This is the biggest chunk of marks, and it's about how your code is structured rather than what it does.</p>
+    <p>Use an <b>enum</b> for the three categories instead of plain text. Keep your Patient fields private and reach them through getters and setters. Then make an <b>Inpatient</b> class that extends Patient and adds two extras: ward number and bed number.</p>
+    <div class="snip">class Inpatient extends Patient {
+    public Inpatient(String id, String first, ... , int ward, String bed) {
+        super(id, first, ...);   <span class="c">// parent sets up the shared fields</span>
+        this.wardNumber = ward;
+    }
+    @Override
+    public void displayDetails() {
+        super.displayDetails();  <span class="c">// print the normal patient info</span>
+        <span class="c">// then add the ward and bed lines</span>
+    }
+}</div>
+    <p>Outpatients and emergency patients just use the plain Patient class. They don't need anything extra.</p>
+    <div class="tasks" data-tasks='["Add an enum for the three patient categories","Make the fields private and add getters and setters","Write Inpatient extends Patient and call super() in the constructor","Override displayDetails() to also show the ward and bed"]'></div>
+  </div>
+
+  <!-- PART 5 -->
+  <div class="part" data-reveal>
+    <div class="part-head">
+      <span class="part-num">5</span>
+      <div class="t"><h2>Tests</h2></div>
+      <span class="marks">15 marks</span>
+    </div>
+    <p>Ten JUnit tests. Each one is a small method that does something, then checks the result with an assert. No user typing involved — you call your own methods directly.</p>
+    <p>Half of them check the happy path (add, find, update, delete, allocate, release). The other half check that the app says no when it should: duplicate ID, bed already taken, ward full. Plus one for sorting.</p>
+    <div class="callout"><b>Easy marks:</b> the "prevent" tests are where most people lose points. Write those first, they're the ones the rubric names directly.</div>
+    <div class="tasks" data-tasks='["Tests for add, find, update and delete a patient","Tests for allocating and releasing a bed","Tests that block a duplicate ID, a taken bed, and a full ward","A test that checks the sorting works"]'></div>
+  </div>
+</section>
+
+<section class="wrap" id="order">
+  <div data-reveal>
+    <span class="mono">If you're not sure where to start</span>
+    <h2 style="margin-top:.6rem">Build it in this order</h2>
+    <ol class="order">
+      <li>Patient class first. Fields, constructor, getters and setters, a displayDetails() method.</li>
+      <li>Add the enum for the category and use it in the class.</li>
+      <li>Inpatient class next, while the Patient class is fresh in your head.</li>
+      <li>The menu loop with a switch statement. Stub the options out with print lines for now.</li>
+      <li>Fill in add, search, update, delete one at a time. Test each in the console before moving on.</li>
+      <li>Add the bed array and the allocate and release methods.</li>
+      <li>Reports last — by then you have everything they need to count.</li>
+      <li>Write the JUnit tests once the methods behave the way you want.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap" id="words">
+  <div data-reveal>
+    <span class="mono">Words in the brief</span>
+    <h2 style="margin-top:.6rem">In plain terms</h2>
+    <dl class="gloss">
+      <div><dt>enum</dt><dd>A fixed list of allowed values. Stops someone typing "inpatint" by mistake.</dd></div>
+      <div><dt>encapsulation</dt><dd>Fields are private, and other classes go through getters and setters to touch them.</dd></div>
+      <div><dt>inheritance</dt><dd>One class builds on another. Inpatient gets everything Patient has, plus its own extras.</dd></div>
+      <div><dt>super()</dt><dd>Calls the parent's constructor so the shared fields get set once, in one place.</dd></div>
+      <div><dt>@Override</dt><dd>Replacing a method the parent already has, with your own version.</dd></div>
+      <div><dt>2D array</dt><dd>An array of arrays — a grid. Perfect for rows and columns of beds.</dd></div>
+      <div><dt>nested loop</dt><dd>A loop inside a loop. Outer one walks the rows, inner one walks the columns.</dd></div>
+      <div><dt>JUnit</dt><dd>A testing tool. You write small methods that call your code and assert the answer is right.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="wrap" id="before">
+  <div data-reveal>
+    <span class="mono">Last check</span>
+    <h2 style="margin-top:.6rem">Before you hand it in</h2>
+    <ol class="order">
+      <li>Every menu option works and nothing crashes when you type something odd.</li>
+      <li>Adding a patient with an ID that already exists is refused, with a message.</li>
+      <li>An outpatient or emergency patient can't take a bed.</li>
+      <li>Filling all 20 beds gives a "ward is full" message instead of an error.</li>
+      <li>The occupancy percentage is right — check it by hand with a few beds filled.</li>
+      <li>All your JUnit tests run green.</li>
+      <li>Class and variable names read clearly, and the code is indented properly.</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div class="foot">
+    <span class="mono">Hospital Patient Admission System</span>
+    <span class="mono" style="color:var(--fg-dim)">100 marks &middot; 5 parts &middot; 20 tasks</span>
+  </div>
+</footer>
+
+<div class="dock" id="dock">
+  <div class="dock-in">
+    <div class="dock-score"><span class="n" id="dDone">0</span><span class="d">/ 20 done</span></div>
+    <div class="beds" id="beds" title="One bed per task"></div>
+    <div class="dock-meta" id="dMeta">20 to go</div>
+    <div class="dock-actions">
+      <button class="btn" type="button" id="resetBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Clear
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* theme — always opens light */
+(function(){
+  var root=document.documentElement,btn=document.getElementById('themeToggle');
+  function setTheme(t){
+    root.setAttribute('data-theme',t);
+    btn.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute('content',t==='dark'?'#131314':'#faf7f1');
+  }
+  setTheme('light');
+  btn.addEventListener('click',function(){setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark')});
+})();
+
+/* scroll line + reveals */
+(function(){
+  var line=document.getElementById('scrollLine');
+  function s(){var h=document.documentElement.scrollHeight-window.innerHeight;line.style.width=(h>0?window.scrollY/h*100:0)+'%';}
+  window.addEventListener('scroll',s,{passive:true});s();
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('[data-reveal]').forEach(function(el){io.observe(el)});
+})();
+
+/* task checklist */
+var TICK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+var done={},TOTAL=0;
+
+document.querySelectorAll('[data-tasks]').forEach(function(holder){
+  JSON.parse(holder.getAttribute('data-tasks')).forEach(function(label){
+    var id='t'+(TOTAL++);
+    var b=document.createElement('button');
+    b.type='button';b.className='task';b.setAttribute('aria-pressed','false');b.dataset.id=id;
+    b.innerHTML='<span class="box">'+TICK+'</span><span class="txt">'+label+'</span>';
+    b.addEventListener('click',function(){
+      done[id]=!done[id];
+      b.setAttribute('aria-pressed',done[id]?'true':'false');
+      update();
+    });
+    holder.appendChild(b);
+  });
+});
+
+var bedsWrap=document.getElementById('beds');
+for(var i=0;i<20;i++){var d=document.createElement('div');d.className='bed';d.innerHTML='<i></i>';bedsWrap.appendChild(d);}
+
+function update(){
+  var n=0;for(var k in done){if(done[k])n++;}
+  document.getElementById('dDone').textContent=n;
+  document.getElementById('dMeta').textContent = n===TOTAL ? 'All done' : (TOTAL-n)+' to go';
+  document.getElementById('dock').classList.toggle('show',n>0);
+  bedsWrap.querySelectorAll('.bed i').forEach(function(f,i){
+    f.style.height=(i<n?100:0)+'%';
+  });
+}
+document.getElementById('resetBtn').addEventListener('click',function(){
+  done={};
+  document.querySelectorAll('.task').forEach(function(t){t.setAttribute('aria-pressed','false')});
+  update();
+});
+update();
+</script>
+</body>
+</html>
